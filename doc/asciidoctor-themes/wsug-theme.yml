@@ -1,0 +1,24 @@
+extends: default-with-fallback-font
+
+title-page:
+  title:
+    font-color: '666666'
+
+link:
+  font-color: '005A9C'
+  text-decoration: underline
+
+quote:
+  cite:
+    font-color: '666666'
+
+font:
+  catalog:
+    merge: true
+    Noto Sans Symbols: NotoSansSymbols-VariableFont_wght.ttf
+    Noto Sans Math: NotoSansMath-Regular.ttf
+  fallbacks:
+  - M+ 1p Fallback
+  - Noto Emoji
+  - Noto Sans Symbols
+  - Noto Sans Math

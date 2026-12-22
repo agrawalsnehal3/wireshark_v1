@@ -1,0 +1,88 @@
+#.MODULE_IMPORT
+#.END
+
+#.EXPORTS
+#.END
+
+#.OMIT_ASSIGNMENT
+#.END
+
+#.PDU
+  AircraftPDUs
+  GroundPDUs
+  ProtectedAircraftPDUs
+  ProtectedGroundPDUs
+#.END
+
+#.USE_VALS_EXT
+ATCUplinkMsgElementId
+ATCDownlinkMsgElementId
+#.END
+
+#.FIELD_RENAME
+AircraftPDUs/send aircraftpdus_send
+GroundPDUs/send groundpdus_send
+ATCUplinkMessageData/constrainedData  atcuplinkmessagedata_constraineddata
+ATCDownlinkMessageData/constrainedData  atcdownlinkmessagedata_constraineddata
+ATCDownlinkMessageData/elementIds/_item atcdownlinkmessagedata_elementids_item
+ATCUplinkMessageData/elementIds/_item atcuplinkmessagedata_elementids_item
+ATCDownlinkMessageData/elementIds atcdownlinkmessagedata_elementids
+ATCUplinkMessageData/elementIds atcuplinkmessagedata_elementids
+ATCUplinkMessage/messageData  atcuplinkmessage_messagedata
+ATCDownlinkMessage/messageData  atcdownlinkmessage_messagedata
+Runway/direction runway_direction
+Winds/direction winds_direction
+DirectionDegrees/direction  direction
+DistanceSpecifiedDirection/direction  direction
+Holdatwaypoint/direction  direction
+HoldClearance/direction direction
+VerticalChange/direction  vertical_direction
+FixName/name  fixname_name
+Navaid/name navaid_name
+Winds/speed winds_speed
+LevelSpeed/speed  levelspeed_speed
+ProtectedGroundPDUs/abortProvider pmcpdlcproviderabortreason
+ProtectedAircraftPDUs/abortProvider pmcpdlcproviderabortreason
+ProtectedGroundPDUs/abortUser pmcpdlcuserabortreason
+ProtectedAircraftPDUs/abortUser pmcpdlcuserabortreason
+ProtectedStartDownMessage/mode  protectedmode
+ProtectedGroundPDUs/send  protecteduplinkmessage
+ProtectedStartDownMessage/startDownlinkMessage  protecteddownlinkmessage
+ProtectedGroundPDUs/startup protecteduplinkmessage
+ProtectedAircraftPDUs/startdown protectedstartDownmessage
+#.END
+
+
+#.FN_BODY CPDLCMessage
+    tvbuff_t *tvb_usr = NULL;
+
+    offset = dissect_per_bit_string(tvb, offset, actx, tree, hf_index, NO_BOUND, NO_BOUND, false, NULL, 0, &tvb_usr, NULL);
+
+    if (tvb_usr) {
+      switch(check_heur_msg_type(actx->pinfo)){
+          case dm:
+              dissect_atn_cpdlc_ATCDownlinkMessage(tvb_new_subset_remaining(tvb_usr, 0), 0, actx, tree, hf_index);
+              break;
+          case um:
+              dissect_atn_cpdlc_ATCUplinkMessage(tvb_new_subset_remaining(tvb_usr, 0), 0, actx , tree, hf_index);
+              break;
+          default:
+              proto_tree_add_expert_remaining(tree, actx->pinfo, &ei_atn_cpdlc_unknown_direction, tvb_usr, 0);
+              break;
+      }
+    }
+
+#.END
+
+#
+# Editor modelines  -  https://www.wireshark.org/tools/modelines.html
+#
+# Local variables:
+# c-basic-offset: 4
+# tab-width: 8
+# indent-tabs-mode: nil
+# End:
+#
+# vi: set shiftwidth=4 tabstop=8 expandtab:
+# :indentSize=4:tabSize=8:noTabs=true:
+#
